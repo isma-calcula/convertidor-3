@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Conversor RECS · Compacto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #e9f0f5 0%, #d4e0ea 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            padding: 1.5rem;
+        }
+
+        /* Tarjeta más angosta (ancho reducido) */
+        .card {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(0px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.25);
+            padding: 1.6rem 1.8rem 1.8rem;
+            transition: all 0.2s;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .title {
+            font-size: 1.65rem;
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(135deg, #1F2B3C, #2C3E50);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.2rem;
+            letter-spacing: -0.3px;
+        }
+
+        .subhead {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #4a5b6e;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #e2edf2;
+            display: inline-block;
+            width: auto;
+            padding-bottom: 0.3rem;
+        }
+
+        .field-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.4rem;
+            color: #1e2f3e;
+            font-size: 0.85rem;
+            letter-spacing: -0.2px;
+        }
+
+        .operator-select {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border-radius: 1.2rem;
+            border: 1.5px solid #cfdfed;
+            background: #ffffff;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2334495e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+        }
+
+        .operator-select:focus {
+            border-color: #f1b24a;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(243, 156, 18, 0.2);
+        }
+
+        .amount-input {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border-radius: 1.2rem;
+            border: 1.5px solid #cfdfed;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: 0.2s;
+            background: #ffffff;
+        }
+
+        .amount-input:focus {
+            border-color: #2c7da0;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(44, 125, 160, 0.2);
+        }
+
+        /* Campos de solo lectura con NEGRITA en el valor */
+        .readonly-field {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border-radius: 1.2rem;
+            border: 1.5px solid #e2edf2;
+            background: #f4f9fe;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #1e4663;
+            cursor: default;
+            transition: 0.2s;
+            font-family: 'Segoe UI', monospace;
+            text-align: left;
+        }
+
+        /* Ocultamos completamente los textos auxiliares */
+        .helper-note {
+            display: none;
+        }
+
+        .btn-calc {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 2rem;
+            font-weight: 700;
+            font-size: 0.9rem;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            margin-top: 0.3rem;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-calc:hover {
+            background: #1e2f3e;
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px -4px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-calc:active {
+            transform: translateY(1px);
+        }
+
+        .result-area {
+            margin-top: 1.5rem;
+            text-align: center;
+            background: #f8fafd;
+            border-radius: 1.5rem;
+            padding: 0.9rem 0.8rem;
+            border: 1px solid rgba(44, 62, 80, 0.1);
+        }
+
+        .total-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: #4f6f8f;
+            margin-bottom: 0.3rem;
+        }
+
+        .total-recs-value {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: #1f3b4c;
+            line-height: 1.1;
+            background: linear-gradient(125deg, #1e2f3e, #2c5a74);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .recs-unit {
+            font-size: 1rem;
+            font-weight: 500;
+            color: #5a7a94;
+            margin-left: 4px;
+        }
+
+        .small-note {
+            font-size: 0.65rem;
+            color: #8ea3b5;
+            margin-top: 0.4rem;
+            text-align: center;
+            border-top: 1px dashed #d4e0e9;
+            padding-top: 0.5rem;
+        }
+
+        .error-message {
+            color: #c0392b;
+            font-size: 0.7rem;
+            margin-top: 0.4rem;
+            text-align: center;
+        }
+        
+        /* Ocultar textos entre paréntesis y las notas largas */
+        .clean-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .extra-text {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="title">📱 RECS Converter</div>
+    <div style="text-align: center; margin-bottom: 1rem;">
+        <span class="subhead">Tigo · Claro · Movistar · Digicel</span>
+    </div>
+
+    <!-- Operadora -->
+    <div class="field-group">
+        <label>Operadora</label>
+        <select id="operatorSelect" class="operator-select">
+            <option value="Tigo">Tigo</option>
+            <option value="Claro">Claro</option>
+            <option value="Movistar">Movistar</option>
+            <option value="Digicel">Digicel</option>
+        </select>
+    </div>
+
+    <!-- Compra Bruta -->
+    <div class="field-group">
+        <label>Compra Bruta (USD)</label>
+        <input type="number" id="brutoInput" class="amount-input" step="any" value="40.00" placeholder="Ej: 40.00">
+    </div>
+
+    <!-- Compra con IVA (texto oculto en paréntesis) - solo se ve "Compra con IVA" -->
+    <div class="field-group">
+        <label>Compra con IVA</label>
+        <input type="text" id="compraConIvaDisplay" class="readonly-field" readonly value="$0.00">
+    </div>
+
+    <!-- Compra sin IVA (texto oculto) -->
+    <div class="field-group">
+        <label>Compra sin IVA</label>
+        <input type="text" id="compraSinIvaDisplay" class="readonly-field" readonly value="$0.00">
+    </div>
+
+    <button id="calcBtn" class="btn-calc">Calcular Total RECS →</button>
+
+    <!-- Total RECS final -->
+    <div class="result-area">
+        <div class="total-label">TOTAL RECS</div>
+        <div>
+            <span id="totalRecsDisplay" class="total-recs-value">0.00</span>
+            <span class="recs-unit">recs</span>
+        </div>
+        <div class="small-note">✔ Incluye bonificación · IVA 13%</div>
+    </div>
+    <div id="errorMsg" class="error-message"></div>
+</div>
+
+<script>
+    // ========================
+    // Parámetros de operadoras (Tasa, porcentaje)
+    // ========================
+    const OPERATORS = {
+        Tigo: { tasa: 0.0475, porcentaje: 0.95 },
+        Claro: { tasa: 0.0470, porcentaje: 0.95 },
+        Movistar: { tasa: 0.0476, porcentaje: 0.95 },
+        Digicel: { tasa: 0.0470, porcentaje: 0.94 }
+    };
+    
+    const IVA_FACTOR = 1.13;   // 13% IVA
+
+    // Redondeo a 2 decimales
+    function roundMoney(value) {
+        return Math.round(value * 100) / 100;
+    }
+
+    /**
+     * Calcula:
+     * - compraConIva (bruta * %)
+     * - compraSinIva (compraConIva / 1.13)
+     * - totalRecs (primera fase + bonificación)
+     */
+    function calcularTodo(operadoraKey, compraBruta) {
+        if (isNaN(compraBruta) || compraBruta === null || compraBruta === "") {
+            return { compraConIva: 0, compraSinIva: 0, totalRecs: 0 };
+        }
+        let bruta = parseFloat(compraBruta);
+        if (bruta < 0) bruta = 0;
+        
+        const op = OPERATORS[operadoraKey];
+        if (!op) return { compraConIva: 0, compraSinIva: 0, totalRecs: 0 };
+        
+        const tasa = op.tasa;
+        const porcentaje = op.porcentaje;
+        
+        // Compra con IVA (primer filtro)
+        const compraConIva = bruta * porcentaje;
+        const compraConIvaRedondeado = roundMoney(compraConIva);
+        
+        // Compra sin IVA (base)
+        const compraSinIva = compraConIva / IVA_FACTOR;
+        const compraSinIvaRedondeado = roundMoney(compraSinIva);
+        
+        // RECS fase 1
+        const recsPrimera = compraSinIva / tasa;
+        
+        // Bonificación y RECS fase 2
+        const bonificacionConIva = bruta - compraConIva;
+        let recsSegunda = 0;
+        if (bonificacionConIva > 0) {
+            const bonifSinIva = bonificacionConIva / IVA_FACTOR;
+            recsSegunda = bonifSinIva / tasa;
+        }
+        
+        const totalRecs = recsPrimera + recsSegunda;
+        const totalRecsRedondeado = roundMoney(totalRecs);
+        
+        return {
+            compraConIva: compraConIvaRedondeado,
+            compraSinIva: compraSinIvaRedondeado,
+            totalRecs: totalRecsRedondeado
+        };
+    }
+    
+    // Actualiza los tres campos (con IVA, sin IVA, total RECS) y aplica negritas
+    function actualizarTodo() {
+        const operatorSelect = document.getElementById('operatorSelect');
+        const brutoInput = document.getElementById('brutoInput');
+        const compraConIvaField = document.getElementById('compraConIvaDisplay');
+        const compraSinIvaField = document.getElementById('compraSinIvaDisplay');
+        const totalRecsSpan = document.getElementById('totalRecsDisplay');
+        const errorDiv = document.getElementById('errorMsg');
+        
+        errorDiv.textContent = '';
+        
+        let operadora = operatorSelect.value;
+        let rawValue = brutoInput.value;
+        
+        if (typeof rawValue === 'string') {
+            rawValue = rawValue.replace(',', '.');
+        }
+        
+        let brutoNumber = parseFloat(rawValue);
+        
+        if (isNaN(brutoNumber)) {
+            compraConIvaField.value = '$0.00';
+            compraSinIvaField.value = '$0.00';
+            totalRecsSpan.textContent = '0.00';
+            errorDiv.textContent = '⚠️ Ingrese un monto numérico válido';
+            return;
+        }
+        
+        if (brutoNumber < 0) {
+            compraConIvaField.value = '$0.00';
+            compraSinIvaField.value = '$0.00';
+            totalRecsSpan.textContent = '0.00';
+            errorDiv.textContent = 'El monto no puede ser negativo';
+            return;
+        }
+        
+        const resultados = calcularTodo(operadora, brutoNumber);
+        
+        // Los campos ya tienen CSS con font-weight: 700 (negritas)
+        compraConIvaField.value = `$${resultados.compraConIva.toFixed(2)}`;
+        compraSinIvaField.value = `$${resultados.compraSinIva.toFixed(2)}`;
+        totalRecsSpan.textContent = resultados.totalRecs.toFixed(2);
+    }
+    
+    // Eventos y sincronización
+    function inicializarEventos() {
+        const operadorSelect = document.getElementById('operatorSelect');
+        const brutoField = document.getElementById('brutoInput');
+        const botonCalcular = document.getElementById('calcBtn');
+        
+        const handlerRecalc = () => {
+            actualizarTodo();
+        };
+        
+        operadorSelect.addEventListener('change', handlerRecalc);
+        brutoField.addEventListener('input', handlerRecalc);
+        botonCalcular.addEventListener('click', (e) => {
+            e.preventDefault();
+            actualizarTodo();
+        });
+        
+        handlerRecalc();
+    }
+    
+    // Validación de entrada (comas, puntos)
+    function configurarValidacionInput() {
+        const inputEl = document.getElementById('brutoInput');
+        if (!inputEl) return;
+        
+        inputEl.addEventListener('keydown', (e) => {
+            if (e.key === ',' && inputEl.value.includes(',')) {
+                e.preventDefault();
+            }
+        });
+        
+        inputEl.addEventListener('change', function() {
+            let val = this.value.replace(',', '.');
+            let num = parseFloat(val);
+            if (isNaN(num)) {
+                this.value = '';
+            } else {
+                this.value = num;
+            }
+            actualizarTodo();
+        });
+    }
+    
+    // Ejecutar al cargar
+    document.addEventListener('DOMContentLoaded', () => {
+        inicializarEventos();
+        configurarValidacionInput();
+        const brutoField = document.getElementById('brutoInput');
+        if (brutoField && (!brutoField.value || brutoField.value === '')) brutoField.value = '40.00';
+        actualizarTodo();
+    });
+</script>
+</body>
+</html>
